@@ -1,0 +1,1 @@
+{"dependencies":{"express":"^4.19.2"},"description":"متجري - متجر ملابس بسيط: فرونت + باك، طلبات واتساب، دفع كاش عند الاستلام","main":"server.js","name":"matjari-clothing-store","scripts":{"start":"node server.js"},"version":"1.0.0"}
