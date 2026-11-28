@@ -11,11 +11,12 @@ app.use(express.static(__dirname));
 const ORDERS_FILE = path.join(__dirname, "orders.json");
 function readOrders() { try { return JSON.parse(fs.readFileSync(ORDERS_FILE, "utf8")); } catch { return []; } }
 
-// المنتجات من نفس ملف الفرونت (products.js) — بيتقرأ كـ JSON بسيط
+// المنتجات من products.json — نفس الملف اللي لوحة التحكم (admin.html) بتعدّله
 app.get("/api/products", (req, res) => {
-  const src = fs.readFileSync(path.join(__dirname, "products.js"), "utf8");
-  const m = src.match(/const PRODUCTS = (\[[\s\S]*?\n\]);/);
-  res.json(m ? eval(m[1]) : []);
+  try {
+    const data = JSON.parse(fs.readFileSync(path.join(__dirname, "products.json"), "utf8"));
+    res.json(Array.isArray(data) ? data : (data.products || []));
+  } catch { res.json([]); }
 });
 
 // استقبال طلب جديد

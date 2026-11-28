@@ -1,4 +1,55 @@
-/* متجري v3 — الفرونت: شبكة منتجات + فلتر تصنيفات + طلب مباشر (من غير سلة ولا درج) */
+/* متجري v3 — الفرونت: شبكة منتجات + فلتر تصنيفات + طلب مباشر (من غير سلة ولا درج)
+   بيانات المنتجات من products.json (لوحة التحكم admin.html بتعدّل نفس الملف).
+   لو الـ fetch فشل (مثلاً فتح الملف مباشرة file://)، فيه نسخة احتياطية مضمّنة. */
+let PRODUCTS = [];
+let WHATSAPP = (typeof WHATSAPP_NUMBER !== "undefined") ? WHATSAPP_NUMBER : "201064082273";
+const FALLBACK_PRODUCTS = [
+  {
+    id: "navy-tee",
+    name: "تيشيرت نيفي سمر ميلتون أوفر سايز",
+    category: "تيشيرتات",
+    labels: ["أوفرسايز", "الأكثر مبيعاً"],
+    price: 399,
+    oldPrice: 449,
+    sizes: ["L"],
+    colors: ["نيفي"],
+    desc: "تيشيرت رجالي أوفرسايز، خامة سمر ميلتون خفيفة، صناعة مصرية. مناسب للخروج اليومي والجامعة والشغل.",
+    images: ["https://cdn.shopify.com/s/files/1/0851/7602/5321/files/navy-front.jpg", "https://cdn.shopify.com/s/files/1/0851/7602/5321/files/navy-back.jpg"],
+    inStock: true
+  },
+  {
+    id: "polo-tracksuit",
+    name: "ترنج بولو شورت أبيض",
+    category: "ترنجات",
+    labels: ["طقم كامل", "جديد"],
+    price: 499,
+    oldPrice: 599,
+    sizes: ["L"],
+    colors: ["أبيض"],
+    desc: "ترنج بولو (تيشيرت + شورت)، خامة مريحة، مناسب للصيف والخروجات اليومية.",
+    images: ["https://cdn.shopify.com/s/files/1/0851/7602/5321/files/polo-white.jpg"],
+    inStock: true
+  }
+];
+
+async function loadProducts() {
+  try {
+    const res = await fetch("products.json", { cache: "no-store" });
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    const data = await res.json();
+    const list = Array.isArray(data) ? data : (data.products || []);
+    if (!list.length) throw new Error("empty");
+    PRODUCTS = list;
+    if (data.whatsappNumber) WHATSAPP = data.whatsappNumber;
+  } catch (err) {
+    // شغال من file:// أو من غير سيرفر — استخدم النسخة الاحتياطية
+    PRODUCTS = FALLBACK_PRODUCTS;
+  }
+  buildFilters();
+  renderProducts();
+  renderSummary();
+}
+
 const state = {}; // id -> { size, qty }
 let activeFilter = "الكل";
 
@@ -8,11 +59,25 @@ function discountPct(p) {
   return Math.round((p.oldPrice - p.price) / p.oldPrice * 100);
 }
 
+/* أزرار الفلتر بتتبني من التصنيفات الموجودة فعلاً — أي تصنيف جديد من لوحة التحكم بيظهر لوحده */
+function buildFilters() {
+  const wrap = document.getElementById("filters");
+  const cats = ["الكل", ...new Set(PRODUCTS.map(p => p.category).filter(Boolean))];
+  wrap.innerHTML = cats.map(c =>
+    `<button type="button" class="filter-btn${c === activeFilter ? " selected" : ""}" data-cat="${c}" onclick="setFilter('${c}')">${c}</button>`
+  ).join("");
+}
+
 function setFilter(cat) {
   activeFilter = cat;
   document.querySelectorAll(".filter-btn").forEach(b =>
     b.classList.toggle("selected", b.dataset.cat === cat));
   renderProducts();
+}
+
+function esc(s) {
+  return String(s == null ? "" : s).replace(/[&<>"']/g, c =>
+    ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 }
 
 function renderProducts() {
@@ -25,27 +90,29 @@ function renderProducts() {
     return;
   }
   grid.innerHTML = list.map(p => {
-    const sel = state[p.id] || (state[p.id] = { size: p.sizes[0], qty: 1 });
+    const sel = state[p.id] || (state[p.id] = { size: (p.sizes && p.sizes[0]) || "", qty: 1 });
     const pct = discountPct(p);
-    const secondImg = p.images[1]
-      ? `<img class="img-2" src="${p.images[1]}" alt="${p.name} - صورة ثانية" loading="lazy">` : "";
-    const labels = (p.labels || []).map(l => `<span>${l}</span>`).join("");
+    const secondImg = p.images && p.images[1]
+      ? `<img class="img-2" src="${esc(p.images[1])}" alt="${esc(p.name)} - صورة ثانية" loading="lazy">` : "";
+    const labels = (p.labels || []).map(l => `<span>${esc(l)}</span>`).join("");
+    const sizes = p.sizes || [];
+    const colors = p.colors || [];
     return `
     <article class="card">
       <div class="card-media">
         ${pct ? `<span class="badge">-${pct}%</span>` : ""}
-        <img class="img-1" src="${p.images[0]}" alt="${p.name}" loading="lazy">
+        <img class="img-1" src="${esc(p.images && p.images[0] || "")}" alt="${esc(p.name)}" loading="lazy">
         ${secondImg}
-        <span class="cat-chip">${p.category || ""}</span>
+        <span class="cat-chip">${esc(p.category || "")}</span>
       </div>
       <div class="card-body">
-        <h3>${p.name}</h3>
+        <h3>${esc(p.name)}</h3>
         <p class="labels">${labels}</p>
-        <p class="desc">${p.desc}</p>
-        <p class="avail">${p.sizes.length} مقاسات متاحة • ${p.colors.length} ألوان متاحة</p>
+        <p class="desc">${esc(p.desc || "")}</p>
+        <p class="avail">${sizes.length} مقاسات متاحة • ${colors.length} ألوان متاحة</p>
         <p class="price"><b>${p.price} جنيه</b>${p.oldPrice ? `<del>${p.oldPrice} جنيه</del>` : ""}</p>
         <div class="size-row"><span>المقاس:</span>
-          ${p.sizes.map(s => `<button type="button" class="size-btn${s === sel.size ? " selected" : ""}" data-id="${p.id}" data-size="${s}" onclick="selectSize('${p.id}','${s}')">${s}</button>`).join("")}
+          ${sizes.map(s => `<button type="button" class="size-btn${s === sel.size ? " selected" : ""}" data-id="${p.id}" data-size="${esc(s)}" onclick="selectSize('${p.id}','${esc(s)}')">${esc(s)}</button>`).join("")}
         </div>
         <div class="qty-row"><span>الكمية:</span>
           <button type="button" class="qty-btn" aria-label="تقليل الكمية" onclick="changeQty('${p.id}',-1)">−</button>
@@ -89,7 +156,7 @@ function renderSummary() {
   }
   const o = currentOrder;
   box.innerHTML = `
-    <p><b>${o.name}</b> — مقاس ${o.size} × ${o.qty}</p>
+    <p><b>${esc(o.name)}</b> — مقاس ${esc(o.size)} × ${o.qty}</p>
     <p class="total">الإجمالي: <b>${o.qty * o.price} جنيه</b> (الدفع كاش عند الاستلام)</p>`;
 }
 
@@ -140,13 +207,12 @@ async function submitOrder(e) {
   } catch (err) { /* static hosting: no backend, WhatsApp is the order channel */ }
 
   // 2) فتح واتساب بالطلب جاهز
-  window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}`, "_blank");
+  window.open(`https://wa.me/${WHATSAPP}?text=${encodeURIComponent(text)}`, "_blank");
   msg.textContent = "اتفتح واتساب بالطلب — اضغط إرسال عشان يوصلنا ✅";
 }
 
 document.getElementById("cPhone").addEventListener("input", () => validatePhone(false));
 document.getElementById("orderForm").addEventListener("submit", submitOrder);
 document.getElementById("phoneLink").textContent = "01064082273";
-document.getElementById("phoneLink").href = "https://wa.me/" + WHATSAPP_NUMBER;
-renderProducts();
-renderSummary();
+document.getElementById("phoneLink").href = "https://wa.me/" + WHATSAPP;
+loadProducts();

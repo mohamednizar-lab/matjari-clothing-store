@@ -129,6 +129,8 @@ footer h2 { color: #fff; margin: 0 0 8px; }
 footer h3 { margin: 0 0 8px; color: var(--gold); }
 footer p { color: #c8d6e2; }
 footer a { color: var(--gold); font-weight: 700; }
+.admin-link { color: #8fa6bb !important; font-weight: 400 !important; font-size: 13px; text-decoration: none; }
+.admin-link:hover { color: var(--gold) !important; }
 .copy { text-align: center; color: #8fa6bb; font-size: 13px; margin: 24px 0 0; }
 
 /* زر واتساب العائم */

@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>لوحة تحكم متجري — إدارة المنتجات</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="admin.css">
+</head>
+<body>
+<div class="announce">لوحة تحكم متجري — الصفحة دي لصاحب المتجر بس، مش للزباين</div>
+
+<header class="topbar">
+  <div class="container topbar-in">
+    <a class="logo" href="index.html">متجري <span>👕</span></a>
+    <nav>
+      <a href="index.html">شوف المتجر</a>
+      <a href="#productForm">أضف منتج</a>
+      <a href="#productList">المنتجات الحالية</a>
+    </nav>
+    <button type="button" class="btn btn-gold top-order" id="logoutBtn" hidden>تسجيل خروج</button>
+  </div>
+</header>
+
+<main class="container admin">
+  <!-- بوابة كلمة السر — حماية بسيطة على مستوى المتصفح فقط، مش حماية سيرفر -->
+  <section id="gate" class="admin-card">
+    <p class="eyebrow">لوحة التحكم</p>
+    <h1>دخول صاحب المتجر</h1>
+    <p class="muted">اكتب كلمة سر لوحة التحكم عشان تضيف أو تعدّل المنتجات.</p>
+    <form id="gateForm">
+      <label>كلمة السر
+        <input id="gatePass" type="password" autocomplete="current-password" placeholder="كلمة السر" required>
+      </label>
+      <button type="submit" class="btn btn-gold wide">دخول</button>
+      <p id="gateMsg" class="hint error"></p>
+      <p class="muted small">كلمة السر الافتراضية: <b dir="ltr">matjari123</b> — غيّرها من أول سطر في <code>admin.js</code> (ADMIN_PASSWORD)، والتعليمات في <code>README.md</code>.</p>
+    </form>
+  </section>
+
+  <!-- لوحة التحكم نفسها -->
+  <div id="panel" hidden>
+    <section class="admin-card">
+      <p class="eyebrow">خطوة 1</p>
+      <h1>أضف منتج جديد من تاجر</h1>
+      <p class="muted">انسخ الوصف والمقاسات والألوان من تطبيق تاجر، والصقها هنا. لما تخلص، دوس "حفظ المنتج" تحت، وبعدين "نشر على GitHub" عشان يظهر في المتجر.</p>
+
+      <form id="productForm">
+        <input type="hidden" id="editId" value="">
+        <label>اسم المنتج *
+          <input id="fName" type="text" placeholder="مثال: تيشيرت أبيض أوفرسايز" required>
+        </label>
+        <div class="row">
+          <label>السعر (جنيه) *
+            <input id="fPrice" type="number" min="1" step="1" placeholder="399" required>
+          </label>
+          <label>السعر القديم (اختياري — عشان شارة الخصم)
+            <input id="fOldPrice" type="number" min="0" step="1" placeholder="449">
+          </label>
+        </div>
+        <div class="row">
+          <label>التصنيف *
+            <select id="fCategory"></select>
+            <input id="fNewCategory" type="text" placeholder="اسم تصنيف جديد (مثال: هوديز)" hidden>
+          </label>
+          <label>الكمية المتاحة (مخزون)
+            <input id="fStock" type="number" min="0" step="1" placeholder="10">
+          </label>
+        </div>
+        <label>الليبولز (افصل بينهم بفاصلة — مثال: أوفرسايز، الأكثر مبيعاً)
+          <input id="fLabels" type="text" placeholder="أوفرسايز، جديد">
+        </label>
+        <fieldset>
+          <legend>المقاسات *</legend>
+          <div class="checks" id="sizeChecks">
+            <label><input type="checkbox" value="S"> S</label>
+            <label><input type="checkbox" value="M"> M</label>
+            <label><input type="checkbox" value="L" checked> L</label>
+            <label><input type="checkbox" value="XL"> XL</label>
+            <label><input type="checkbox" value="XXL"> XXL</label>
+          </div>
+        </fieldset>
+        <label>الألوان (افصل بينهم بفاصلة — مثال: أسود، أبيض)
+          <input id="fColors" type="text" placeholder="نيفي">
+        </label>
+        <label>الوصف (انسخه من تاجر)
+          <textarea id="fDesc" rows="3" placeholder="خامة المنتج، مناسب لإيه، صناعة مصرية..."></textarea>
+        </label>
+        <label>رابط صورة المنتج (الصق رابط الصورة من تاجر أو من أي مكان)
+          <input id="fImageUrl" type="url" dir="ltr" placeholder="https://...jpg">
+        </label>
+        <label>أو ارفع صورة من جهازك (هتترفع على GitHub مع النشر — لازم توكن)
+          <input id="fImageFile" type="file" accept="image/*">
+        </label>
+        <div id="imgPreview" class="img-preview" hidden>
+          <img id="imgPreviewEl" alt="معاينة الصورة">
+          <button type="button" class="btn btn-outline small" id="clearImgBtn">إزالة الصورة</button>
+        </div>
+        <label class="check-line"><input id="fInStock" type="checkbox" checked> متوفر في المخزون</label>
+        <div class="row btns">
+          <button type="submit" class="btn btn-gold" id="saveBtn">💾 حفظ المنتج</button>
+          <button type="button" class="btn" id="resetBtn">مسح النموذج</button>
+        </div>
+        <p id="formMsg" class="hint"></p>
+      </form>
+    </section>
+
+    <section class="admin-card">
+      <p class="eyebrow">خطوة 2</p>
+      <h2>المنتجات الحالية (<span id="prodCount">0</span>)</h2>
+      <div id="productList" class="prod-list"></div>
+    </section>
+
+    <section class="admin-card">
+      <p class="eyebrow">خطوة 3 — النشر</p>
+      <h2>نشر التغييرات على GitHub</h2>
+      <p class="muted">الموقع اللي شغال على GitHub Pages بيقرأ من ملف <code>products.json</code> في الريبو. عندك طريقتين للنشر:</p>
+
+      <h3>أ — نشر تلقائي (الأسهل بعد أول مرة)</h3>
+      <p class="muted small">الصق توكن GitHub هنا مرة واحدة، وسيتم حفظه في متصفحك بس (localStorage) — مش بيتخزن في الريبو ولا بيتبعت لأي حد غير GitHub. التعليمات الكاملة تحت.</p>
+      <label>توكن GitHub (Personal Access Token)
+        <input id="ghToken" type="password" dir="ltr" autocomplete="off" placeholder="ghp_...">
+      </label>
+      <div class="row btns">
+        <button type="button" class="btn btn-gold" id="publishBtn">🚀 نشر على GitHub الآن</button>
+        <button type="button" class="btn" id="saveTokenBtn">حفظ التوكن في المتصفح</button>
+        <button type="button" class="btn btn-outline dark" id="clearTokenBtn">امسح التوكن</button>
+      </div>
+      <p id="publishMsg" class="hint"></p>
+
+      <h3>ب — نشر يدوي (من غير توكن)</h3>
+      <ol class="manual-steps">
+        <li>دوس <b>"تنزيل products.json"</b> — هينزل ملف محدّث على جهازك.</li>
+        <li>افتح <a href="https://github.com/mohamednizar-lab/matjari-clothing-store" target="_blank" rel="noopener">ريبو المتجر على GitHub</a>، افتح ملف <code>products.json</code>، دوس ✏️ (تعديل)، امسح محتواه والصق محتوى الملف اللي نزلته، ودوس Commit changes.</li>
+        <li>لو رفعت صورة من جهازك، ارفعها بنفسك في مجلد <code>images/</code> في الريبو (Add file → Upload files).</li>
+        <li>استنى دقيقة — الموقع هيتحدث لوحده.</li>
+      </ol>
+      <div class="row btns">
+        <button type="button" class="btn" id="downloadBtn">⬇️ تنزيل products.json</button>
+        <button type="button" class="btn" id="copyBtn">📋 نسخ JSON</button>
+      </div>
+
+      <details class="token-help">
+        <summary>إزاي تعمل توكن GitHub؟ (مرة واحدة بس)</summary>
+        <ol>
+          <li>افتح <a href="https://github.com/settings/tokens" target="_blank" rel="noopener">github.com/settings/tokens</a> وأنت مسجّل دخول بحساب <b dir="ltr">mohamednizar-lab</b>.</li>
+          <li>دوس <b>Generate new token → Generate new token (classic)</b>.</li>
+          <li>اكتب اسم للتوكن، مثال: <code>matjari-admin</code>.</li>
+          <li>علّم على صلاحية <b><code>repo</code></b> بس (بتخليه يعدّل الريبو).</li>
+          <li>دوس <b>Generate token</b>، وانسخ التوكن اللي يظهر (بيبدأ بـ <code>ghp_</code>) — مش هتقدر تشوفه تاني، فالصقه هنا على طول.</li>
+          <li>لو التوكن اتسرّب أو ضاع، احذفه من نفس الصفحة واعمل واحد جديد.</li>
+        </ol>
+      </details>
+    </section>
+  </div>
+</main>
+
+<footer>
+  <div class="container footer-in">
+    <div>
+      <h2>متجري 👕</h2>
+      <p>لوحة تحكم صاحب المتجر — نفس هوية المتجر (كحلي وذهبي).</p>
+    </div>
+    <div>
+      <h3>روابط سريعة</h3>
+      <p><a href="index.html">← ارجع للمتجر</a></p>
+      <p><a href="https://github.com/mohamednizar-lab/matjari-clothing-store" target="_blank" rel="noopener">ريبو GitHub</a></p>
+    </div>
+  </div>
+  <p class="copy">© متجري — جميع الحقوق محفوظة</p>
+</footer>
+
+<script src="admin.js"></script>
+</body>
+</html>
