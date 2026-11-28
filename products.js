@@ -12,6 +12,8 @@ const PRODUCTS = [
   {
     id: "navy-tee",
     name: "تيشيرت نيفي سمر ميلتون أوفر سايز",
+    category: "تيشيرتات",
+    labels: ["أوفرسايز", "الأكثر مبيعاً"],
     price: 399,
     oldPrice: 449,
     sizes: ["L"],
@@ -23,6 +25,8 @@ const PRODUCTS = [
   {
     id: "polo-tracksuit",
     name: "ترنج بولو شورت أبيض",
+    category: "ترنجات",
+    labels: ["طقم كامل", "جديد"],
     price: 499,
     oldPrice: 599,
     sizes: ["L"],
@@ -35,6 +39,8 @@ const PRODUCTS = [
   // {
   //   id: "hoodie-black",
   //   name: "هودي أسود أوفرسايز",
+  //   category: "هوديز",
+  //   labels: ["شتوي", "جديد"],
   //   price: 649,
   //   sizes: ["L", "XL", "2XL"],
   //   colors: ["أسود"],

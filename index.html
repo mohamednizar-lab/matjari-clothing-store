@@ -3,49 +3,74 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>متجري | ملابس رجالي</title>
-<meta name="description" content="متجري — ملابس رجالي أوفرسايز. اطلب أونلاين والدفع كاش عند الاستلام.">
+<title>متجري | ملابس رجالي أوفرسايز — الدفع كاش عند الاستلام</title>
+<meta name="description" content="متجري — تيشيرتات وترنجات رجالي أوفرسايز بأسعار على قد الإيد. اطلب أونلاين والدفع كاش عند الاستلام.">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
+<div class="announce">🚚 توصيل لكل المحافظات &nbsp;•&nbsp; الدفع كاش عند الاستلام &nbsp;•&nbsp; استبدال خلال 14 يوم</div>
+
 <header class="topbar">
   <div class="container topbar-in">
-    <a class="logo" href="#">متجري 👕</a>
+    <a class="logo" href="#">متجري <span>👕</span></a>
     <nav>
       <a href="#products">المنتجات</a>
       <a href="#how">إزاي تطلب؟</a>
       <a href="#order">اطلب الآن</a>
       <a href="#contact">تواصل معانا</a>
     </nav>
+    <a class="btn btn-gold top-order" href="#order">اطلب الآن</a>
   </div>
 </header>
 
 <section class="hero">
-  <div class="container">
-    <h1>ملابس رجالي أوفرسايز</h1>
-    <p>أسعار على قد الإيد • الدفع كاش عند الاستلام • توصيل لكل المحافظات</p>
+  <div class="container hero-in">
+    <p class="eyebrow">ملابس رجالي • أوفرسايز • صناعة مصرية</p>
+    <h1>لبس مريح، وشكله حلو،<br>وسعره على قد الإيد.</h1>
+    <p class="hero-sub">تيشيرتات وترنجات أوفرسايز بخامات خفيفة ومريحة — اطلب في دقيقة، وادفع كاش لما الطلب يوصلك.</p>
+    <div class="hero-cta">
+      <a class="btn btn-gold" href="#products">شوف المنتجات ↓</a>
+      <a class="btn btn-outline" href="https://wa.me/201064082273" target="_blank" rel="noopener">كلّمنا واتساب 💬</a>
+    </div>
+    <ul class="trust">
+      <li>💵 <b>كاش عند الاستلام</b><span>من غير دفع مقدّم</span></li>
+      <li>🚚 <b>توصيل سريع</b><span>لكل المحافظات</span></li>
+      <li>🔁 <b>استبدال 14 يوم</b><span>لو المقاس مش مظبوط</span></li>
+    </ul>
   </div>
 </section>
 
 <main class="container">
   <section id="products">
-    <h2>المنتجات</h2>
+    <div class="section-head">
+      <div>
+        <p class="eyebrow">تسوّق الآن</p>
+        <h2>المنتجات</h2>
+      </div>
+      <p class="muted" id="countNote"></p>
+    </div>
+    <div class="filters" id="filters" role="group" aria-label="تصنيفات المنتجات">
+      <button type="button" class="filter-btn selected" data-cat="الكل" onclick="setFilter('الكل')">الكل</button>
+      <button type="button" class="filter-btn" data-cat="تيشيرتات" onclick="setFilter('تيشيرتات')">تيشيرتات</button>
+      <button type="button" class="filter-btn" data-cat="ترنجات" onclick="setFilter('ترنجات')">ترنجات</button>
+    </div>
     <div id="grid" class="grid"></div>
-    <p class="muted add-note">لإضافة منتج جديد: افتح ملف <code>products.js</code>، انسخ أي منتج، غيّر الاسم والسعر والصور والمقاسات — وهيظهر لوحده هنا.</p>
+    <p class="muted add-note">لإضافة منتج جديد: افتح ملف <code>products.js</code>، انسخ أي منتج، غيّر الاسم والسعر والصور والمقاسات والتصنيف (category) والليبولز (labels) — وهيظهر لوحده هنا وفي الفلتر.</p>
   </section>
 
-  <section id="how">
+  <section id="how" class="how">
     <h2>إزاي تطلب؟</h2>
     <ol class="steps">
-      <li>اختار المنتج، ودوس على المقاس والكمية.</li>
-      <li>دوس "اطلب الآن" — هينزلك لنموذج الطلب تحت، والمنتج هيكون متسجّل فيه.</li>
-      <li>اكتب اسمك ورقم تليفونك وعنوانك، ودوس "أكّد الطلب واتساب".</li>
-      <li>الطلب هيوصلنا على واتساب، وهنأكده معاك. الدفع كاش عند الاستلام.</li>
+      <li><b>1 — اختار</b><span>اختار المنتج، ودوس على المقاس والكمية.</span></li>
+      <li><b>2 — اطلب</b><span>دوس "اطلب الآن" — هينزلك لنموذج الطلب تحت، والمنتج هيكون متسجّل فيه.</span></li>
+      <li><b>3 — أكّد</b><span>اكتب اسمك ورقم تليفونك وعنوانك، ودوس "أكّد الطلب واتساب".</span></li>
+      <li><b>4 — استلم</b><span>الطلب هيوصلنا على واتساب، وهنأكده معاك. الدفع كاش عند الاستلام.</span></li>
     </ol>
   </section>
 
   <!-- نموذج الطلب: قسم عادي في الصفحة، مش نافذة منبثقة ولا درج -->
   <section id="order" class="order-section">
+    <p class="eyebrow">خطوة أخيرة</p>
     <h2>نموذج الطلب</h2>
     <div id="orderSummary" class="order-summary">
       <p class="muted">لسه مختارتش منتج — اختار أي منتج من فوق ودوس "اطلب الآن".</p>
@@ -69,11 +94,18 @@
 </main>
 
 <footer id="contact">
-  <div class="container">
-    <h2>تواصل معانا</h2>
-    <p>📞 واتساب / تليفون: <a id="phoneLink" href="https://wa.me/201064082273" dir="ltr">01064082273</a></p>
-    <p>متجري — ملابس رجالي • الدفع كاش عند الاستلام</p>
+  <div class="container footer-in">
+    <div>
+      <h2>متجري 👕</h2>
+      <p>ملابس رجالي أوفرسايز — أسعار على قد الإيد، والدفع كاش عند الاستلام.</p>
+    </div>
+    <div>
+      <h3>تواصل معانا</h3>
+      <p>📞 واتساب / تليفون: <a id="phoneLink" href="https://wa.me/201064082273" dir="ltr">01064082273</a></p>
+      <p>🚚 توصيل لكل المحافظات &nbsp;•&nbsp; 🔁 استبدال خلال 14 يوم</p>
+    </div>
   </div>
+  <p class="copy">© متجري — جميع الحقوق محفوظة</p>
 </footer>
 
 <a class="wa-float" href="https://wa.me/201064082273" target="_blank" rel="noopener" aria-label="تواصل واتساب">💬 واتساب</a>

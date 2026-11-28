@@ -1,5 +1,6 @@
-/* متجري v2 — الفرونت: شبكة منتجات + طلب مباشر (من غير سلة ولا درج) */
+/* متجري v3 — الفرونت: شبكة منتجات + فلتر تصنيفات + طلب مباشر (من غير سلة ولا درج) */
 const state = {}; // id -> { size, qty }
+let activeFilter = "الكل";
 
 /* نسبة الخصم من السعر القديم، زي -11% */
 function discountPct(p) {
@@ -7,22 +8,39 @@ function discountPct(p) {
   return Math.round((p.oldPrice - p.price) / p.oldPrice * 100);
 }
 
+function setFilter(cat) {
+  activeFilter = cat;
+  document.querySelectorAll(".filter-btn").forEach(b =>
+    b.classList.toggle("selected", b.dataset.cat === cat));
+  renderProducts();
+}
+
 function renderProducts() {
   const grid = document.getElementById("grid");
-  grid.innerHTML = PRODUCTS.map(p => {
+  const list = PRODUCTS.filter(p => activeFilter === "الكل" || p.category === activeFilter);
+  document.getElementById("countNote").textContent =
+    `عرض ${list.length} من ${PRODUCTS.length} منتج`;
+  if (!list.length) {
+    grid.innerHTML = `<p class="muted">مفيش منتجات في التصنيف ده لسه.</p>`;
+    return;
+  }
+  grid.innerHTML = list.map(p => {
     const sel = state[p.id] || (state[p.id] = { size: p.sizes[0], qty: 1 });
     const pct = discountPct(p);
     const secondImg = p.images[1]
       ? `<img class="img-2" src="${p.images[1]}" alt="${p.name} - صورة ثانية" loading="lazy">` : "";
+    const labels = (p.labels || []).map(l => `<span>${l}</span>`).join("");
     return `
     <article class="card">
       <div class="card-media">
         ${pct ? `<span class="badge">-${pct}%</span>` : ""}
         <img class="img-1" src="${p.images[0]}" alt="${p.name}" loading="lazy">
         ${secondImg}
+        <span class="cat-chip">${p.category || ""}</span>
       </div>
       <div class="card-body">
         <h3>${p.name}</h3>
+        <p class="labels">${labels}</p>
         <p class="desc">${p.desc}</p>
         <p class="avail">${p.sizes.length} مقاسات متاحة • ${p.colors.length} ألوان متاحة</p>
         <p class="price"><b>${p.price} جنيه</b>${p.oldPrice ? `<del>${p.oldPrice} جنيه</del>` : ""}</p>
