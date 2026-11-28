@@ -1,30 +1,88 @@
+/* متجري v2 — ستايل أبيض نظيف على طريقة متاجر Shopify (Wearhouse) */
 * { box-sizing: border-box; }
-body { margin: 0; font-family: system-ui, "Segoe UI", Tahoma, Arial, sans-serif; background: #f7f5f0; color: #222; }
-.container { max-width: 1000px; margin: auto; padding: 0 16px; }
-.topbar { background: #111; color: #fff; position: sticky; top: 0; }
-.topbar-in { display: flex; align-items: center; gap: 16px; padding: 12px 16px; }
-.logo { color: #fff; font-weight: 800; font-size: 22px; text-decoration: none; }
-nav a { color: #ddd; text-decoration: none; margin-inline-start: 14px; }
-.cart-btn { margin-inline-start: auto; background: #f5c518; border: 0; border-radius: 20px; padding: 8px 14px; font-weight: 700; cursor: pointer; }
-.hero { background: #1e3a5f; color: #fff; padding: 48px 0; text-align: center; }
-.hero h1 { margin: 0 0 8px; font-size: 30px; }
-.btn { display: inline-block; background: #111; color: #fff; padding: 10px 18px; border-radius: 10px; text-decoration: none; border: 0; cursor: pointer; }
-.btn.wide { width: 100%; margin-top: 8px; }
-.btn.ghost { background: #eee; color: #111; }
-.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
-.card { background: #fff; border-radius: 14px; overflow: hidden; box-shadow: 0 2px 10px rgba(0,0,0,.08); }
-.card img { width: 100%; height: 300px; object-fit: cover; display: block; }
-.card-body { padding: 14px; }
-.price { font-size: 22px; font-weight: 800; }
-.price del { color: #999; font-size: 15px; }
-.muted { color: #666; }
+html { scroll-behavior: smooth; }
+body { margin: 0; font-family: system-ui, "Segoe UI", Tahoma, Arial, sans-serif; background: #fff; color: #111; line-height: 1.6; }
+.container { max-width: 1200px; margin: auto; padding: 0 16px; }
+a { color: inherit; }
+.muted { color: #666; font-size: 14px; }
+
+/* الهيدر */
+.topbar { background: #fff; border-bottom: 1px solid #eee; position: sticky; top: 0; z-index: 10; }
+.topbar-in { display: flex; align-items: center; gap: 20px; min-height: 56px; padding: 8px 16px; }
+.logo { font-weight: 800; font-size: 24px; text-decoration: none; }
+nav { display: flex; gap: 4px; flex-wrap: wrap; }
+nav a { color: #333; text-decoration: none; padding: 10px 12px; border-radius: 8px; min-height: 44px; display: inline-flex; align-items: center; }
+nav a:hover { background: #f5f5f5; }
+
+/* الهيرو */
+.hero { background: #111; color: #fff; padding: 40px 0; text-align: center; }
+.hero h1 { margin: 0 0 6px; font-size: 30px; }
+.hero p { margin: 0; color: #ddd; }
+
+h2 { font-size: 24px; margin: 32px 0 16px; }
+
+/* شبكة المنتجات: عمودان على الموبايل، 3 على التابلت، 4 على الديسكتوب */
+.grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+@media (min-width: 768px) { .grid { grid-template-columns: repeat(3, 1fr); gap: 20px; } }
+@media (min-width: 1024px) { .grid { grid-template-columns: repeat(4, 1fr); } }
+
+.card { background: #fff; border: 1px solid #eee; border-radius: 10px; overflow: hidden; display: flex; flex-direction: column; }
+.card-media { position: relative; aspect-ratio: 3 / 4; overflow: hidden; background: #f5f5f5; }
+.card-media img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; transition: opacity .3s; }
+.card-media img.img-2 { opacity: 0; }
+@media (hover: hover) {
+  .card:hover .card-media img.img-2 { opacity: 1; }
+  .card:hover .card-media img.img-1 { opacity: 0; }
+}
+.badge { position: absolute; top: 10px; right: 10px; background: #d32f2f; color: #fff; font-weight: 800; font-size: 13px; padding: 4px 8px; border-radius: 6px; z-index: 2; }
+.card-body { padding: 12px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
+.card-body h3 { margin: 0; font-size: 16px; line-height: 1.4; }
+.card-body .desc { margin: 0; color: #666; font-size: 13px; }
+.avail { margin: 0; color: #555; font-size: 13px; }
+.price { margin: 2px 0; font-size: 18px; }
+.price b { font-size: 20px; }
+.price del { color: #999; font-size: 15px; margin-inline-start: 6px; }
+
+.size-row, .qty-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.size-row span, .qty-row span { font-size: 14px; color: #555; }
+.size-btn { min-width: 48px; min-height: 44px; padding: 8px 12px; border: 1px solid #ccc; background: #fff; border-radius: 8px; cursor: pointer; font-size: 15px; }
+.size-btn.selected { border-color: #111; background: #111; color: #fff; font-weight: 700; }
+.qty-btn { width: 44px; height: 44px; border: 1px solid #ccc; background: #fff; border-radius: 8px; cursor: pointer; font-size: 20px; }
+.qty-val { min-width: 32px; text-align: center; font-weight: 700; font-size: 16px; }
+
+.btn { display: inline-block; background: #111; color: #fff; padding: 12px 18px; border-radius: 10px; text-decoration: none; border: 0; cursor: pointer; font-size: 16px; font-weight: 700; min-height: 48px; }
+.btn.wide { width: 100%; margin-top: auto; }
+.btn:hover { background: #333; }
+
 .steps li { margin-bottom: 8px; }
-footer { background: #111; color: #fff; padding: 32px 0; margin-top: 40px; text-align: center; }
+
+/* نموذج الطلب — قسم عادي في الصفحة */
+.order-section { background: #fafafa; border: 1px solid #eee; border-radius: 12px; padding: 20px; margin: 24px 0 40px; scroll-margin-top: 70px; }
+.order-summary { background: #fff; border: 1px solid #eee; border-radius: 10px; padding: 12px 16px; margin-bottom: 16px; }
+.order-summary .total { font-size: 18px; margin: 8px 0 0; }
+#orderForm label { display: block; margin: 14px 0; font-weight: 700; }
+#orderForm input { display: block; width: 100%; min-height: 48px; padding: 12px; margin-top: 6px; border: 1px solid #ccc; border-radius: 10px; font-size: 16px; background: #fff; }
+#orderForm input:focus { outline: 2px solid #111; outline-offset: 1px; border-color: #111; }
+#orderForm input.invalid { border-color: #d32f2f; outline-color: #d32f2f; }
+#orderForm input.valid { border-color: #2e7d32; }
+.hint { display: block; font-weight: 400; color: #666; font-size: 13px; margin-top: 4px; }
+.hint.error { color: #d32f2f; font-weight: 700; }
+.hint.ok { color: #2e7d32; font-weight: 700; }
+.submit-btn { background: #25d366; color: #fff; }
+.submit-btn:hover { background: #1da851; }
+
+/* الفوتر */
+footer { background: #111; color: #fff; padding: 32px 0; text-align: center; }
 footer a { color: #f5c518; }
-.drawer { position: fixed; inset: 0; background: rgba(0,0,0,.5); display: flex; justify-content: flex-end; }
-.drawer-card { background: #fff; width: min(420px, 100%); padding: 20px; overflow: auto; }
-.drawer-card label { display: block; margin: 10px 0; }
-.drawer-card input, .drawer-card select { width: 100%; padding: 10px; margin-top: 4px; border: 1px solid #ccc; border-radius: 8px; }
-.x { float: left; background: none; border: 0; cursor: pointer; font-size: 18px; }
-.total { font-size: 18px; }
-@media (max-width: 600px) { .hero h1 { font-size: 24px; } nav { display: none; } }
+
+/* زر واتساب العائم */
+.wa-float { position: fixed; bottom: 16px; left: 16px; z-index: 20; background: #25d366; color: #fff; text-decoration: none; font-weight: 700; padding: 12px 16px; border-radius: 999px; box-shadow: 0 4px 14px rgba(0,0,0,.25); min-height: 48px; display: inline-flex; align-items: center; }
+
+@media (max-width: 600px) {
+  .hero h1 { font-size: 24px; }
+  .hero { padding: 28px 0; }
+  nav a { padding: 10px 8px; font-size: 14px; }
+  .card-body h3 { font-size: 14px; }
+  .price { font-size: 16px; }
+  .price b { font-size: 18px; }
+}

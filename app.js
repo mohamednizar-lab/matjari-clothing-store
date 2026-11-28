@@ -1,70 +1,134 @@
-/* متجري — الفرونت: عرض المنتجات + السلة + الطلب */
-let cart = JSON.parse(localStorage.getItem("matjari_cart") || "[]");
+/* متجري v2 — الفرونت: شبكة منتجات + طلب مباشر (من غير سلة ولا درج) */
+const state = {}; // id -> { size, qty }
 
-function saveCart() { localStorage.setItem("matjari_cart", JSON.stringify(cart)); renderCart(); }
+/* نسبة الخصم من السعر القديم، زي -11% */
+function discountPct(p) {
+  if (!p.oldPrice || p.oldPrice <= p.price) return null;
+  return Math.round((p.oldPrice - p.price) / p.oldPrice * 100);
+}
 
 function renderProducts() {
   const grid = document.getElementById("grid");
-  grid.innerHTML = PRODUCTS.map(p => `
+  grid.innerHTML = PRODUCTS.map(p => {
+    const sel = state[p.id] || (state[p.id] = { size: p.sizes[0], qty: 1 });
+    const pct = discountPct(p);
+    const secondImg = p.images[1]
+      ? `<img class="img-2" src="${p.images[1]}" alt="${p.name} - صورة ثانية" loading="lazy">` : "";
+    return `
     <article class="card">
-      <img src="${p.images[0]}" alt="${p.name}" loading="lazy">
+      <div class="card-media">
+        ${pct ? `<span class="badge">-${pct}%</span>` : ""}
+        <img class="img-1" src="${p.images[0]}" alt="${p.name}" loading="lazy">
+        ${secondImg}
+      </div>
       <div class="card-body">
         <h3>${p.name}</h3>
-        <p class="muted">${p.desc}</p>
-        <p>المقاسات: ${p.sizes.join(" - ")} • الألوان: ${p.colors.join(" - ")}</p>
-        <p class="price">${p.price} جنيه ${p.oldPrice ? `<del>${p.oldPrice}</del>` : ""}</p>
-        <label>المقاس
-          <select id="size-${p.id}">${p.sizes.map(s => `<option>${s}</option>`).join("")}</select>
-        </label>
-        <button class="btn wide" onclick="addToCart('${p.id}')">أضف للسلة 🛒</button>
+        <p class="desc">${p.desc}</p>
+        <p class="avail">${p.sizes.length} مقاسات متاحة • ${p.colors.length} ألوان متاحة</p>
+        <p class="price"><b>${p.price} جنيه</b>${p.oldPrice ? `<del>${p.oldPrice} جنيه</del>` : ""}</p>
+        <div class="size-row"><span>المقاس:</span>
+          ${p.sizes.map(s => `<button type="button" class="size-btn${s === sel.size ? " selected" : ""}" data-id="${p.id}" data-size="${s}" onclick="selectSize('${p.id}','${s}')">${s}</button>`).join("")}
+        </div>
+        <div class="qty-row"><span>الكمية:</span>
+          <button type="button" class="qty-btn" aria-label="تقليل الكمية" onclick="changeQty('${p.id}',-1)">−</button>
+          <span class="qty-val" id="qty-${p.id}">${sel.qty}</span>
+          <button type="button" class="qty-btn" aria-label="زيادة الكمية" onclick="changeQty('${p.id}',1)">+</button>
+        </div>
+        <button type="button" class="btn wide" onclick="orderNow('${p.id}')">اطلب الآن</button>
       </div>
-    </article>`).join("");
+    </article>`;
+  }).join("");
 }
 
-function addToCart(id) {
+function selectSize(id, size) {
+  state[id].size = size;
+  document.querySelectorAll(`.size-btn[data-id="${id}"]`).forEach(b =>
+    b.classList.toggle("selected", b.dataset.size === size));
+}
+
+function changeQty(id, delta) {
+  const s = state[id];
+  s.qty = Math.max(1, Math.min(10, s.qty + delta));
+  document.getElementById("qty-" + id).textContent = s.qty;
+}
+
+/* الطلب الحالي: منتج واحد مختار من الكارت */
+let currentOrder = null;
+
+function orderNow(id) {
   const p = PRODUCTS.find(x => x.id === id);
-  const size = document.getElementById("size-" + id).value;
-  const found = cart.find(x => x.id === id && x.size === size);
-  if (found) found.qty++;
-  else cart.push({ id, name: p.name, price: p.price, size, qty: 1 });
-  saveCart(); alert("اتضاف للسلة ✅");
+  const s = state[id];
+  currentOrder = { id: p.id, name: p.name, price: p.price, size: s.size, qty: s.qty };
+  renderSummary();
+  document.getElementById("order").scrollIntoView({ behavior: "smooth", block: "start" });
 }
 
-function renderCart() {
-  document.getElementById("cartCount").textContent = cart.reduce((a, x) => a + x.qty, 0);
-  document.getElementById("cartTotal").textContent = cart.reduce((a, x) => a + x.qty * x.price, 0);
-  document.getElementById("cartItems").innerHTML = cart.length ? cart.map((x, i) => `
-    <p>${x.name} — مقاس ${x.size} × ${x.qty} = ${x.qty * x.price} ج
-    <button onclick="removeItem(${i})">حذف</button></p>`).join("") : "<p>السلة فاضية.</p>";
+function renderSummary() {
+  const box = document.getElementById("orderSummary");
+  if (!currentOrder) {
+    box.innerHTML = `<p class="muted">لسه مختارتش منتج — اختار أي منتج من فوق ودوس "اطلب الآن".</p>`;
+    return;
+  }
+  const o = currentOrder;
+  box.innerHTML = `
+    <p><b>${o.name}</b> — مقاس ${o.size} × ${o.qty}</p>
+    <p class="total">الإجمالي: <b>${o.qty * o.price} جنيه</b> (الدفع كاش عند الاستلام)</p>`;
 }
-function removeItem(i) { cart.splice(i, 1); saveCart(); }
-function clearCart() { cart = []; saveCart(); }
-function openCart() { document.getElementById("cartDrawer").hidden = false; renderCart(); }
-function closeCart() { document.getElementById("cartDrawer").hidden = true; }
 
-async function submitOrder() {
+/* التحقق من رقم التليفون المصري: يبدأ بـ 01 و11 رقم */
+function validatePhone(showMsg) {
+  const input = document.getElementById("cPhone");
+  const hint = document.getElementById("phoneHint");
+  const digits = input.value.replace(/\D/g, "").slice(0, 11);
+  if (input.value !== digits) input.value = digits;
+  if (!digits) {
+    input.classList.remove("invalid", "valid");
+    hint.textContent = "اكتب رقم مصري يبدأ بـ 01 ومكوّن من 11 رقم.";
+    hint.className = "hint";
+    return false;
+  }
+  if (!/^01[0-9]{9}$/.test(digits)) {
+    input.classList.add("invalid"); input.classList.remove("valid");
+    hint.textContent = "⚠️ الرقم لازم يبدأ بـ 01 ويكون 11 رقم بالظبط.";
+    hint.className = "hint error";
+    return false;
+  }
+  input.classList.add("valid"); input.classList.remove("invalid");
+  hint.textContent = "✅ الرقم صحيح.";
+  hint.className = "hint ok";
+  return true;
+}
+
+async function submitOrder(e) {
+  e.preventDefault();
   const name = document.getElementById("cName").value.trim();
   const phone = document.getElementById("cPhone").value.trim();
   const address = document.getElementById("cAddress").value.trim();
-  if (!cart.length) return alert("السلة فاضية، ضيف منتج الأول.");
-  if (!name || !phone || !address) return alert("اكتب اسمك ورقمك وعنوانك الأول.");
+  const msg = document.getElementById("orderMsg");
 
-  const total = cart.reduce((a, x) => a + x.qty * x.price, 0);
-  const lines = cart.map(x => `• ${x.name} — مقاس ${x.size} × ${x.qty} = ${x.qty * x.price} ج`).join("\n");
-  const text = `طلب جديد من متجري\n${lines}\nالإجمالي: ${total} جنيه\nالاسم: ${name}\nالتليفون: ${phone}\nالعنوان: ${address}\nالدفع: كاش عند الاستلام`;
+  if (!currentOrder) { msg.textContent = "اختار منتج الأول من فوق ودوس \"اطلب الآن\"."; return; }
+  if (name.length < 2) { msg.textContent = "اكتب اسمك الأول."; return; }
+  if (!validatePhone(true)) { msg.textContent = "ظبّط رقم التليفون الأول."; document.getElementById("cPhone").focus(); return; }
+  if (address.length < 3) { msg.textContent = "اكتب عنوانك الأول."; return; }
+
+  const o = currentOrder;
+  const total = o.qty * o.price;
+  const text = `طلب جديد من متجري\n• ${o.name} — مقاس ${o.size} × ${o.qty} = ${total} جنيه\nالإجمالي: ${total} جنيه\nالاسم: ${name}\nالتليفون: ${phone}\nالعنوان: ${address}\nالدفع: كاش عند الاستلام`;
 
   // 1) حفظ الطلب في الباك (لو شغال) — ولو مش شغال، الطلب بيكمل واتساب عادي
   try {
     await fetch("/api/orders", { method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ name, phone, address, items: cart, total }) });
-  } catch (e) { /* static hosting: no backend, WhatsApp is the order channel */ }
+      body: JSON.stringify({ name, phone, address, items: [o], total }) });
+  } catch (err) { /* static hosting: no backend, WhatsApp is the order channel */ }
 
   // 2) فتح واتساب بالطلب جاهز
   window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}`, "_blank");
-  document.getElementById("orderMsg").textContent = "اتفتح واتساب بالطلب — اضغط إرسال عشان يوصلنا ✅";
-  clearCart();
+  msg.textContent = "اتفتح واتساب بالطلب — اضغط إرسال عشان يوصلنا ✅";
 }
 
-document.getElementById("phoneLink").textContent = WHATSAPP_NUMBER;
+document.getElementById("cPhone").addEventListener("input", () => validatePhone(false));
+document.getElementById("orderForm").addEventListener("submit", submitOrder);
+document.getElementById("phoneLink").textContent = "01064082273";
 document.getElementById("phoneLink").href = "https://wa.me/" + WHATSAPP_NUMBER;
-renderProducts(); renderCart();
+renderProducts();
+renderSummary();

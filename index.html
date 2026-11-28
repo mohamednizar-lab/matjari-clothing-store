@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>متجري | ملابس رجالي</title>
+<meta name="description" content="متجري — ملابس رجالي أوفرسايز. اطلب أونلاين والدفع كاش عند الاستلام.">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -13,61 +14,69 @@
     <nav>
       <a href="#products">المنتجات</a>
       <a href="#how">إزاي تطلب؟</a>
+      <a href="#order">اطلب الآن</a>
       <a href="#contact">تواصل معانا</a>
     </nav>
-    <button class="cart-btn" onclick="openCart()">🛒 السلة (<span id="cartCount">0</span>)</button>
   </div>
 </header>
 
 <section class="hero">
   <div class="container">
-    <h1>ملابس رجالي أوفرسايز، بأسعار على قد الإيد</h1>
-    <p>اطلب أونلاين، والدفع كاش عند الاستلام. توصيل لكل المحافظات.</p>
-    <a class="btn" href="#products">شوف المنتجات ↓</a>
+    <h1>ملابس رجالي أوفرسايز</h1>
+    <p>أسعار على قد الإيد • الدفع كاش عند الاستلام • توصيل لكل المحافظات</p>
   </div>
 </section>
 
 <main class="container">
   <section id="products">
     <h2>المنتجات</h2>
-    <p class="muted">لإضافة منتج جديد: افتح ملف <code>products.js</code>، انسخ أي منتج، غيّر الاسم والسعر والصورة والمقاسات. بس كده، وهيظهر لوحده هنا.</p>
     <div id="grid" class="grid"></div>
+    <p class="muted add-note">لإضافة منتج جديد: افتح ملف <code>products.js</code>، انسخ أي منتج، غيّر الاسم والسعر والصور والمقاسات — وهيظهر لوحده هنا.</p>
   </section>
 
   <section id="how">
     <h2>إزاي تطلب؟</h2>
     <ol class="steps">
-      <li>اختار المنتج والمقاس والكمية، واضغط "أضف للسلة".</li>
-      <li>افتح السلة، واكتب اسمك ورقمك وعنوانك.</li>
-      <li>اضغط "اطلب واتساب" — الطلب هيوصلنا على واتساب، وهنأكده معاك.</li>
-      <li>الدفع كاش عند الاستلام.</li>
+      <li>اختار المنتج، ودوس على المقاس والكمية.</li>
+      <li>دوس "اطلب الآن" — هينزلك لنموذج الطلب تحت، والمنتج هيكون متسجّل فيه.</li>
+      <li>اكتب اسمك ورقم تليفونك وعنوانك، ودوس "أكّد الطلب واتساب".</li>
+      <li>الطلب هيوصلنا على واتساب، وهنأكده معاك. الدفع كاش عند الاستلام.</li>
     </ol>
+  </section>
+
+  <!-- نموذج الطلب: قسم عادي في الصفحة، مش نافذة منبثقة ولا درج -->
+  <section id="order" class="order-section">
+    <h2>نموذج الطلب</h2>
+    <div id="orderSummary" class="order-summary">
+      <p class="muted">لسه مختارتش منتج — اختار أي منتج من فوق ودوس "اطلب الآن".</p>
+    </div>
+    <form id="orderForm" novalidate>
+      <label>الاسم
+        <input id="cName" type="text" autocomplete="name" placeholder="اسمك بالكامل" minlength="2" required>
+      </label>
+      <label>رقم التليفون
+        <input id="cPhone" type="tel" inputmode="tel" autocomplete="tel" dir="ltr"
+               placeholder="01xxxxxxxxx" pattern="01[0-9]{9}" maxlength="11" required>
+        <small id="phoneHint" class="hint">اكتب رقم مصري يبدأ بـ 01 ومكوّن من 11 رقم.</small>
+      </label>
+      <label>العنوان
+        <input id="cAddress" type="text" autocomplete="street-address" placeholder="المحافظة - العنوان بالتفصيل" required>
+      </label>
+      <button type="submit" class="btn wide submit-btn">أكّد الطلب واتساب 📲</button>
+      <p id="orderMsg" class="muted"></p>
+    </form>
   </section>
 </main>
 
 <footer id="contact">
   <div class="container">
     <h2>تواصل معانا</h2>
-    <p>📞 رقم الواتساب / التليفون: <a id="phoneLink" href="#">01000000000</a></p>
-    <p class="muted">غيّر الرقم من ملف <code>products.js</code> في سطر <code>WHATSAPP_NUMBER</code> — حط رقمك بالكود الدولي من غير +، مثال: 2010xxxxxxxx.</p>
+    <p>📞 واتساب / تليفون: <a id="phoneLink" href="https://wa.me/201064082273" dir="ltr">01064082273</a></p>
     <p>متجري — ملابس رجالي • الدفع كاش عند الاستلام</p>
   </div>
 </footer>
 
-<!-- سلة / نموذج الطلب -->
-<div id="cartDrawer" class="drawer" hidden>
-  <div class="drawer-card">
-    <h3>سلة الطلبات <button class="x" onclick="closeCart()">✕</button></h3>
-    <div id="cartItems"></div>
-    <p class="total">الإجمالي: <b><span id="cartTotal">0</span> جنيه</b></p>
-    <label>الاسم <input id="cName" placeholder="اسمك"></label>
-    <label>رقم التليفون <input id="cPhone" placeholder="01xxxxxxxxx"></label>
-    <label>العنوان <input id="cAddress" placeholder="المحافظة - العنوان"></label>
-    <button class="btn wide" onclick="submitOrder()">اطلب واتساب 📲</button>
-    <button class="btn ghost wide" onclick="clearCart()">فضّي السلة</button>
-    <p id="orderMsg" class="muted"></p>
-  </div>
-</div>
+<a class="wa-float" href="https://wa.me/201064082273" target="_blank" rel="noopener" aria-label="تواصل واتساب">💬 واتساب</a>
 
 <script src="products.js"></script>
 <script src="app.js"></script>
